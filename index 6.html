@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Grease Tracker</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      background: #0F172A;
+      color: #E2E8F0;
+      min-height: 100vh;
+    }
+    .container { max-width: 500px; margin: 0 auto; padding: 20px; }
+    .header {
+      background: #1E293B;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header h1 { color: #FFD700; font-size: 18px; }
+    .header p { color: #10B981; font-size: 12px; }
+    .card {
+      background: #1E3A5F;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .input {
+      width: 100%;
+      padding: 14px;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      background: #1E293B;
+      color: #E2E8F0;
+      font-size: 16px;
+      margin-bottom: 16px;
+    }
+    .input:focus { outline: none; border-color: #FFD700; }
+    .btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #FFD700, #FFA500);
+      color: #000;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn:disabled { background: #555; color: #999; cursor: not-allowed; }
+    .btn-green { background: linear-gradient(135deg, #10B981, #059669); color: white; }
+    .btn-red { background: #EF444433; color: #EF4444; border: none; }
+    .label { color: #94A3B8; font-size: 13px; margin-bottom: 8px; display: block; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 20px;
+      background: #1E293B;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px;
+      border-radius: 10px;
+      text-align: center;
+      cursor: pointer;
+      font-weight: bold;
+      background: #334155;
+      color: #94A3B8;
+      border: none;
+      font-size: 14px;
+    }
+    .tab.active { background: linear-gradient(135deg, #FFD700, #FFA500); color: #000; }
+    .photo-box {
+      border: 2px dashed #FFD70066;
+      border-radius: 16px;
+      background: #FFD70011;
+      padding: 30px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .photo-preview {
+      border: 2px solid #10B981;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 16px;
+    }
+    .photo-preview img { width: 100%; display: block; }
+    .timestamp-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0,0,0,0.85);
+      color: #FFD700;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: bold;
+    }
+    .retake-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      padding: 10px 16px;
+      background: #EF4444;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .type-buttons { display: flex; gap: 12px; margin-bottom: 16px; }
+    .type-btn {
+      flex: 1;
+      padding: 16px;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      background: transparent;
+      color: #64748B;
+      cursor: pointer;
+      text-align: center;
+    }
+    .type-btn.active-full { border-color: #10B981; background: #10B98133; color: #10B981; }
+    .type-btn.active-bucket { border-color: #F59E0B; background: #F59E0B33; color: #F59E0B; }
+    .record-card {
+      display: flex;
+      gap: 16px;
+      padding: 16px;
+      background: #1E3A5F;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .record-card img { width: 70px; height: 70px; object-fit: cover; border-radius: 10px; }
+    .record-card h3 { color: #FFD700; margin-bottom: 4px; }
+    .record-card p { color: #94A3B8; font-size: 13px; margin: 2px 0; }
+    .login-box {
+      background: #1E3A5F;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 16px;
+      cursor: pointer;
+    }
+    .login-box h3 { margin: 8px 0 4px; }
+    .login-box p { color: #64748B; font-size: 13px; }
+    .back-btn {
+      background: #334155;
+      color: #94A3B8;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .hidden { display: none !important; }
+    .center { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+    .logo {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #FFD700, #FFA500);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin: 0 auto 16px;
+    }
+    .empty-state { text-align: center; padding: 60px 20px; }
+    .empty-state span { font-size: 60px; opacity: 0.5; }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="center">
+  <div class="container">
+    <div style="text-align:center;margin-bottom:30px">
+      <div class="logo">⚙️</div>
+      <h1 style="color:#FFD700;font-size:24px">GREASE TRACKER</h1>
+      <p style="color:#64748B;margin-top:8px">Machine Maintenance Log</p>
+    </div>
+    
+    <div id="loginSelect">
+      <div class="login-box" style="border:2px solid #10B98155" onclick="showStaffLogin()">
+        <span style="font-size:28px">👷</span>
+        <h3 style="color:#10B981">Staff Login</h3>
+        <p>Enter name & phone</p>
+      </div>
+      <div class="login-box" style="border:2px solid #FFD70055" onclick="showAdminLogin()">
+        <span style="font-size:28px">🔐</span>
+        <h3 style="color:#FFD700">Admin Login</h3>
+        <p>Setup & configuration</p>
+      </div>
+    </div>
+    
+    <div id="staffLoginForm" class="card hidden">
+      <button class="back-btn" onclick="showLoginSelect()">← Back</button>
+      <h2 style="color:#10B981;margin-bottom:20px">👷 Staff Login</h2>
+      <label class="label">NAME *</label>
+      <input type="text" id="staffName" class="input" placeholder="Your name">
+      <label class="label">PHONE *</label>
+      <input type="tel" id="staffPhone" class="input" placeholder="Phone number">
+      <button class="btn btn-green" onclick="staffLogin()">✓ Start</button>
+    </div>
+    
+    <div id="adminLoginForm" class="card hidden">
+      <button class="back-btn" onclick="showLoginSelect()">← Back</button>
+      <h2 style="color:#FFD700;margin-bottom:20px">🔐 Admin Login</h2>
+      <label class="label">PASSWORD</label>
+      <input type="password" id="adminPassword" class="input" placeholder="Enter password">
+      <p id="loginError" style="color:#EF4444;margin-bottom:16px" class="hidden"></p>
+      <button class="btn" onclick="adminLogin()">🔓 Login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div id="adminPanel" class="hidden">
+  <div class="header">
+    <h1>🔐 Admin</h1>
+    <button class="btn-red" style="padding:8px 16px;border-radius:8px" onclick="adminLogout()">Logout</button>
+  </div>
+  <div class="container">
+    <div class="card">
+      <h2 style="color:#FFD700;margin-bottom:16px">📊 Google Sheets URL</h2>
+      <input type="url" id="sheetUrl" class="input" placeholder="https://script.google.com/...">
+      <button class="btn" onclick="saveConfig()">💾 Save</button>
+    </div>
+    <div class="card">
+      <h2 style="color:#10B981;margin-bottom:16px">📍 Sites</h2>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <input type="text" id="newSite" class="input" style="flex:1;margin-bottom:0" placeholder="New site">
+        <button class="btn" style="width:auto;padding:14px 20px" onclick="addSite()">Add</button>
+      </div>
+      <div id="sitesList"></div>
+    </div>
+    <div class="card">
+      <h2 style="color:#60A5FA;margin-bottom:16px">📊 Records: <span id="adminRecordCount">0</span></h2>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF APP -->
+<div id="staffApp" class="hidden">
+  <div class="header">
+    <div>
+      <h1>⚙️ Grease Tracker</h1>
+      <p id="staffNameDisplay">👷 </p>
+    </div>
+    <button class="btn-red" style="padding:8px 16px;border-radius:8px" onclick="staffLogout()">Logout</button>
+  </div>
+  
+  <div class="tabs">
+    <button class="tab active" id="tabNew" onclick="showTab('form')">📝 New</button>
+    <button class="tab" id="tabRecords" onclick="showTab('records')">📋 Records (<span id="recordCount">0</span>)</button>
+  </div>
+  
+  <div class="container">
+    <!-- NEW RECORD FORM -->
+    <div id="formView">
+      <div class="card">
+        <h2 style="color:#FFD700;margin-bottom:20px">🛢️ New Record</h2>
+        
+        <label class="label">MACHINE NUMBER *</label>
+        <input type="text" id="machineNumber" class="input" placeholder="MCH-001">
+        
+        <label class="label">SITE *</label>
+        <select id="siteSelect" class="input"></select>
+        
+        <label class="label">GREASING TYPE *</label>
+        <div class="type-buttons">
+          <button class="type-btn active-full" id="btnFull" onclick="setType('full')">
+            <div style="font-size:24px">●</div>
+            <div>Full</div>
+          </button>
+          <button class="type-btn" id="btnBucket" onclick="setType('bucket')">
+            <div style="font-size:24px">◐</div>
+            <div>Bucket</div>
+          </button>
+        </div>
+        
+        <label class="label">PHOTO *</label>
+        <div id="photoBox" class="photo-box">
+          <div style="font-size:48px;margin-bottom:16px">📷</div>
+          <p style="color:#FFD700;font-weight:bold;margin-bottom:16px">Take Photo</p>
+          <input type="file" accept="image/*" capture="environment" id="photoInput" onchange="handlePhoto(event)" style="width:100%;padding:10px;font-size:16px">
+        </div>
+        <div id="photoPreview" class="photo-preview hidden">
+          <img id="previewImg" src="" alt="Photo">
+          <div class="timestamp-bar" id="timestampBar">📅 </div>
+          <button class="retake-btn" onclick="clearPhoto()">🔄 Retake</button>
+        </div>
+        
+        <button class="btn" id="submitBtn" onclick="submitRecord()" disabled>✓ SUBMIT</button>
+      </div>
+    </div>
+    
+    <!-- RECORDS LIST -->
+    <div id="recordsView" class="hidden">
+      <div id="recordsList"></div>
+      <div id="emptyState" class="empty-state hidden">
+        <span>📭</span>
+        <p style="color:#64748B;margin-top:16px">No records yet</p>
+      </div>
+    </div>
+    
+    <!-- RECORD DETAIL -->
+    <div id="detailView" class="hidden">
+      <button class="back-btn" onclick="showTab('records')">← Back</button>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div style="position:relative">
+          <img id="detailImg" src="" style="width:100%;display:block">
+          <div class="timestamp-bar" id="detailTimestamp">📅 </div>
+        </div>
+        <div style="padding:20px">
+          <h2 id="detailMachine" style="color:#FFD700;margin-bottom:16px"></h2>
+          <p id="detailStaff" style="color:#94A3B8;margin:8px 0"></p>
+          <p id="detailPhone" style="color:#94A3B8;margin:8px 0"></p>
+          <p id="detailSite" style="color:#94A3B8;margin:8px 0"></p>
+          <p id="detailType" style="color:#94A3B8;margin:8px 0"></p>
+          <button class="btn btn-red" style="width:100%;margin-top:20px;padding:14px" onclick="deleteCurrentRecord()">🗑️ Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+var ADMIN_PASSWORD = 'GreaseMaster@2024';
+var staff = null;
+var records = [];
+var sites = ['Site Alpha', 'Site Beta', 'Site Gamma', 'Site Delta', 'Site Omega'];
+var sheetUrl = '';
+var currentPhoto = null;
+var currentTimestamp = null;
+var greasingType = 'full';
+var currentDetailId = null;
+
+// ===== INIT =====
+function init() {
+  // Load saved data
+  try {
+    var savedStaff = localStorage.getItem('greasingTrackerStaff');
+    if (savedStaff) {
+      staff = JSON.parse(savedStaff);
+      showStaffApp();
+    }
+    
+    var savedRecords = localStorage.getItem('greasingRecords');
+    if (savedRecords) records = JSON.parse(savedRecords);
+    
+    var savedSites = localStorage.getItem('greasingTrackerSites');
+    if (savedSites) sites = JSON.parse(savedSites);
+    
+    var savedUrl = localStorage.getItem('greasingTrackerConfig');
+    if (savedUrl) sheetUrl = JSON.parse(savedUrl).webAppUrl || '';
+  } catch(e) {
+    console.error('Load error:', e);
+  }
+  
+  updateSiteSelect();
+  updateRecordsList();
+  updateSitesList();
+}
+
+// ===== LOGIN =====
+function showLoginSelect() {
+  document.getElementById('loginSelect').classList.remove('hidden');
+  document.getElementById('staffLoginForm').classList.add('hidden');
+  document.getElementById('adminLoginForm').classList.add('hidden');
+}
+
+function showStaffLogin() {
+  document.getElementById('loginSelect').classList.add('hidden');
+  document.getElementById('staffLoginForm').classList.remove('hidden');
+}
+
+function showAdminLogin() {
+  document.getElementById('loginSelect').classList.add('hidden');
+  document.getElementById('adminLoginForm').classList.remove('hidden');
+}
+
+function staffLogin() {
+  var name = document.getElementById('staffName').value.trim();
+  var phone = document.getElementById('staffPhone').value.trim();
+  if (name && phone) {
+    staff = { name: name, phone: phone };
+    localStorage.setItem('greasingTrackerStaff', JSON.stringify(staff));
+    showStaffApp();
+  } else {
+    alert('Please enter name and phone');
+  }
+}
+
+function adminLogin() {
+  var pwd = document.getElementById('adminPassword').value;
+  if (pwd === ADMIN_PASSWORD) {
+    document.getElementById('loginScreen').classList.add('hidden');
+    document.getElementById('adminPanel').classList.remove('hidden');
+    document.getElementById('sheetUrl').value = sheetUrl;
+    document.getElementById('adminRecordCount').textContent = records.length;
+    updateSitesList();
+  } else {
+    document.getElementById('loginError').textContent = 'Wrong password!';
+    document.getElementById('loginError').classList.remove('hidden');
+  }
+}
+
+function staffLogout() {
+  localStorage.removeItem('greasingTrackerStaff');
+  staff = null;
+  location.reload();
+}
+
+function adminLogout() {
+  location.reload();
+}
+
+function showStaffApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('staffApp').classList.remove('hidden');
+  document.getElementById('staffNameDisplay').textContent = '👷 ' + staff.name;
+  updateRecordsList();
+  updateSiteSelect();
+}
+
+// ===== TABS =====
+function showTab(tab) {
+  document.getElementById('formView').classList.add('hidden');
+  document.getElementById('recordsView').classList.add('hidden');
+  document.getElementById('detailView').classList.add('hidden');
+  document.getElementById('tabNew').classList.remove('active');
+  document.getElementById('tabRecords').classList.remove('active');
+  
+  if (tab === 'form') {
+    document.getElementById('formView').classList.remove('hidden');
+    document.getElementById('tabNew').classList.add('active');
+  } else if (tab === 'records') {
+    document.getElementById('recordsView').classList.remove('hidden');
+    document.getElementById('tabRecords').classList.add('active');
+    updateRecordsList();
+  } else if (tab === 'detail') {
+    document.getElementById('detailView').classList.remove('hidden');
+  }
+}
+
+// ===== PHOTO =====
+function handlePhoto(event) {
+  var file = event.target.files[0];
+  if (file) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      currentPhoto = e.target.result;
+      var now = new Date();
+      currentTimestamp = now.toLocaleString();
+      
+      document.getElementById('previewImg').src = currentPhoto;
+      document.getElementById('timestampBar').textContent = '📅 ' + currentTimestamp;
+      document.getElementById('photoBox').classList.add('hidden');
+      document.getElementById('photoPreview').classList.remove('hidden');
+      document.getElementById('submitBtn').disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+function clearPhoto() {
+  currentPhoto = null;
+  currentTimestamp = null;
+  document.getElementById('photoInput').value = '';
+  document.getElementById('photoBox').classList.remove('hidden');
+  document.getElementById('photoPreview').classList.add('hidden');
+  document.getElementById('submitBtn').disabled = true;
+}
+
+// ===== GREASING TYPE =====
+function setType(type) {
+  greasingType = type;
+  document.getElementById('btnFull').className = 'type-btn' + (type === 'full' ? ' active-full' : '');
+  document.getElementById('btnBucket').className = 'type-btn' + (type === 'bucket' ? ' active-bucket' : '');
+}
+
+// ===== SUBMIT =====
+function submitRecord() {
+  var machineNum = document.getElementById('machineNumber').value.trim();
+  var site = document.getElementById('siteSelect').value;
+  
+  if (!machineNum) { alert('Enter machine number!'); return; }
+  if (!site) { alert('Select a site!'); return; }
+  if (!currentPhoto) { alert('Take a photo!'); return; }
+  
+  var record = {
+    id: Date.now(),
+    machineNumber: machineNum,
+    filledBy: staff.name,
+    filledByPhone: staff.phone,
+    siteName: site,
+    greasingType: greasingType,
+    photo: currentPhoto,
+    timestamp: currentTimestamp,
+    submittedAt: new Date().toISOString(),
+    synced: false
+  };
+  
+  // Sync to Google Sheets
+  if (sheetUrl) {
+    fetch(sheetUrl, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        recordId: record.id,
+        machineNumber: record.machineNumber,
+        filledBy: record.filledBy,
+        filledByPhone: record.filledByPhone,
+        siteName: record.siteName,
+        greasingType: record.greasingType === 'full' ? 'Full Greasing' : 'Bucket Greasing',
+        timestamp: record.timestamp,
+        submittedAt: new Date(record.submittedAt).toLocaleString()
+      })
+    }).then(function() {
+      record.synced = true;
+    }).catch(function() {});
+  }
+  
+  records.unshift(record);
+  localStorage.setItem('greasingRecords', JSON.stringify(records));
+  
+  // Reset form
+  document.getElementById('machineNumber').value = '';
+  document.getElementById('siteSelect').value = '';
+  setType('full');
+  clearPhoto();
+  
+  showTab('records');
+}
+
+// ===== RECORDS =====
+function updateRecordsList() {
+  var list = document.getElementById('recordsList');
+  var empty = document.getElementById('emptyState');
+  var count = document.getElementById('recordCount');
+  
+  count.textContent = records.length;
+  
+  if (records.length === 0) {
+    list.classList.add('hidden');
+    empty.classList.remove('hidden');
+    return;
+  }
+  
+  list.classList.remove('hidden');
+  empty.classList.add('hidden');
+  
+  var html = '';
+  for (var i = 0; i < records.length; i++) {
+    var r = records[i];
+    html += '<div class="record-card" onclick="showDetail(' + r.id + ')">' +
+      '<img src="' + r.photo + '" alt="">' +
+      '<div>' +
+      '<h3>' + r.machineNumber + '</h3>' +
+      '<p>📍 ' + r.siteName + '</p>' +
+      '<p style="color:#64748B;font-size:12px">📅 ' + r.timestamp + '</p>' +
+      '</div></div>';
+  }
+  list.innerHTML = html;
+}
+
+function showDetail(id) {
+  var record = null;
+  for (var i = 0; i < records.length; i++) {
+    if (records[i].id === id) {
+      record = records[i];
+      break;
+    }
+  }
+  if (!record) return;
+  
+  currentDetailId = id;
+  document.getElementById('detailImg').src = record.photo;
+  document.getElementById('detailTimestamp').textContent = '📅 ' + record.timestamp;
+  document.getElementById('detailMachine').textContent = record.machineNumber;
+  document.getElementById('detailStaff').textContent = '👤 ' + record.filledBy;
+  document.getElementById('detailPhone').textContent = '📱 ' + record.filledByPhone;
+  document.getElementById('detailSite').textContent = '📍 ' + record.siteName;
+  document.getElementById('detailType').textContent = '🛢️ ' + (record.greasingType === 'full' ? 'Full Greasing' : 'Bucket Greasing');
+  
+  showTab('detail');
+}
+
+function deleteCurrentRecord() {
+  if (confirm('Delete this record?')) {
+    records = records.filter(function(r) { return r.id !== currentDetailId; });
+    localStorage.setItem('greasingRecords', JSON.stringify(records));
+    showTab('records');
+  }
+}
+
+// ===== SITES =====
+function updateSiteSelect() {
+  var select = document.getElementById('siteSelect');
+  var html = '<option value="">Select...</option>';
+  for (var i = 0; i < sites.length; i++) {
+    html += '<option value="' + sites[i] + '">' + sites[i] + '</option>';
+  }
+  select.innerHTML = html;
+}
+
+function updateSitesList() {
+  var list = document.getElementById('sitesList');
+  if (!list) return;
+  var html = '';
+  for (var i = 0; i < sites.length; i++) {
+    html += '<div style="display:flex;justify-content:space-between;padding:10px;background:#0F172A;border-radius:8px;margin-bottom:8px">' +
+      '<span>' + sites[i] + '</span>' +
+      '<span style="color:#EF4444;cursor:pointer" onclick="removeSite(\'' + sites[i] + '\')">×</span>' +
+      '</div>';
+  }
+  list.innerHTML = html;
+}
+
+function addSite() {
+  var input = document.getElementById('newSite');
+  var name = input.value.trim();
+  if (name && sites.indexOf(name) === -1) {
+    sites.push(name);
+    localStorage.setItem('greasingTrackerSites', JSON.stringify(sites));
+    input.value = '';
+    updateSitesList();
+    updateSiteSelect();
+  }
+}
+
+function removeSite(name) {
+  sites = sites.filter(function(s) { return s !== name; });
+  localStorage.setItem('greasingTrackerSites', JSON.stringify(sites));
+  updateSitesList();
+  updateSiteSelect();
+}
+
+function saveConfig() {
+  sheetUrl = document.getElementById('sheetUrl').value.trim();
+  localStorage.setItem('greasingTrackerConfig', JSON.stringify({ webAppUrl: sheetUrl }));
+  alert('Saved!');
+}
+
+// Start
+init();
+</script>
+</body>
+</html>
